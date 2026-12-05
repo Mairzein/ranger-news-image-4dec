@@ -1,4 +1,4 @@
-# News Image 4 December 2026 — Entry 3
+# News Image 4 December 2026 — Entry 6 (Probe Kalibrasi)
 
 [![make.fun](https://make.fun/badge/news-image-20261204.svg)](https://make.fun/c/news-image-20261204)
 [![Rank](https://make.fun/badge/news-image-20261204/Mairzein/ranger-news-image-4dec/rank.svg)](https://make.fun/c/news-image-20261204)
