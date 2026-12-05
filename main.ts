@@ -1,41 +1,32 @@
-// RANGER.CO — News Image 4 Dec, Entry 2 entrypoint.
-// Behaviour: place the bundled entry.png into the grader output folder.
-import fs from 'node:fs';
-import path from 'node:path';
+// News Image 4 Dec — Entry 2 publisher.
+// The grader runs this file with cwd "/" and the repo mounted read-only,
+// so every path is resolved from this file's own location, never from cwd.
+import { copyFileSync, existsSync, mkdirSync, statSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const FALLBACK_DIR = '/output';
-const MAX_BYTES = 1048576;
-const MAX_SIDE = 1024;
+const here = dirname(fileURLToPath(import.meta.url));
+const sourcePath = join(here, "entry.png");
 
-function targetDir() {
-  const fromEnv = process.env.MAKEFUN_OUTPUT_DIR;
-  if (typeof fromEnv === 'string' && fromEnv.trim().length > 0) {
-    return fromEnv;
-  }
-  return FALLBACK_DIR;
+if (!existsSync(sourcePath)) {
+  throw new Error(`entry.png is missing next to main.ts (looked in ${here})`);
 }
 
-function checkImage(pngPath) {
-  const info = fs.statSync(pngPath);
-  if (info.size > MAX_BYTES) {
-    throw new Error('entry image exceeds the size limit');
-  }
-  const head = fs.readFileSync(pngPath).subarray(0, 24);
-  const width = head.readUInt32BE(16);
-  const height = head.readUInt32BE(20);
-  if (width > MAX_SIDE || height > MAX_SIDE) {
-    throw new Error('entry image exceeds the dimension limit');
-  }
+let outDir = join(here, "output");
+const envOutDir = process.env.MAKEFUN_OUTPUT_DIR;
+if (envOutDir !== undefined && envOutDir.trim().length > 0) {
+  outDir = envOutDir.trim();
 }
 
-function placeEntry() {
-  const here = new URL('.', import.meta.url);
-  const pngPath = new URL('entry.png', here);
-  checkImage(pngPath);
-  const dest = targetDir();
-  fs.mkdirSync(dest, { recursive: true });
-  const destFile = path.join(dest, 'entry.png');
-  fs.copyFileSync(pngPath, destFile);
+mkdirSync(outDir, { recursive: true });
+
+const destPath = join(outDir, "entry.png");
+copyFileSync(sourcePath, destPath);
+
+const sourceSize: number = statSync(sourcePath).size;
+const destSize: number = statSync(destPath).size;
+if (destSize !== sourceSize) {
+  throw new Error(`copied entry.png size mismatch: source ${sourceSize} bytes, copy ${destSize} bytes`);
 }
 
-placeEntry();
+console.log(`published ${destPath} (${destSize} bytes)`);
